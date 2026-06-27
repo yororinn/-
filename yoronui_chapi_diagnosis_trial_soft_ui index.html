@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>よろぬいちゃぴぃの働く原動力診断</title>
+<meta name="description" content="あなたの働く原動力と、ブレた時に戻れる合言葉を見つける診断です。">
+<style>
+:root{
+  --bg1:#fff8ec;--bg2:#fff0f4;--ink:#2d261f;--muted:#7d7066;--card:#fffdf9;
+  --line:#f0dfcc;--orange:#ff9f45;--pink:#ff7da2;--yellow:#ffd36a;
+  --shadow:0 18px 50px rgba(86,54,22,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  -webkit-font-smoothing:antialiased;
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+  min-height:100vh;color:var(--ink);padding:12px;
+  background:
+    radial-gradient(circle at 12% 4%,#ffe7ac 0 16%,transparent 32%),
+    radial-gradient(circle at 90% 10%,#ffd6e2 0 14%,transparent 31%),
+    linear-gradient(160deg,var(--bg1),var(--bg2));
+}
+.app{max-width:430px;margin:0 auto}
+.phone{
+  min-height:calc(100vh - 24px);background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.9);
+  border-radius:30px;overflow:hidden;box-shadow:var(--shadow);position:relative;
+}
+.header{
+  padding:15px 18px;display:flex;justify-content:space-between;align-items:center;
+  background:rgba(255,255,255,.58);backdrop-filter:blur(10px);border-bottom:1px solid rgba(240,223,204,.7);
+}
+.brand{font-size:13px;font-weight:600;color:#7b5b35;letter-spacing:.02em}
+.badge{font-size:11px;font-weight:500;background:#fff1d3;color:#9b6512;border:1px solid #ffe0a5;border-radius:999px;padding:6px 10px}
+.screen{display:none;padding:24px 20px 30px;animation:fade .35s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.center{text-align:center}
+.hero-card{
+  padding:26px 10px 12px;text-align:center;position:relative;
+}
+.chapi-bounce{font-size:64px;margin-bottom:10px;display:inline-block;animation:bounce 1.8s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+h1{font-size:27px;line-height:1.42;letter-spacing:.01em;margin-bottom:12px;font-weight:600}
+.lead{font-size:14px;color:#685e55;line-height:1.95;margin-bottom:18px;font-weight:400}
+.info{
+  background:linear-gradient(180deg,#fffdf9,#fff7ea);border:1px solid var(--line);border-radius:22px;padding:16px;text-align:left;margin:18px 0;
+}
+.info p{font-size:13px;line-height:1.8;color:#685e55}
+.feature-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.feature{background:#fff;border:1px solid #f2e3d2;border-radius:15px;padding:10px 4px;text-align:center}
+.feature b{display:block;font-size:18px;margin-bottom:3px}
+.feature span{font-size:10px;color:#7d7066;font-weight:600}
+button{
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  width:100%;border:0;border-radius:18px;padding:15px 14px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;
+}
+.primary{
+  background:linear-gradient(135deg,#ffad5f,#ff8fae);color:#fff;
+  box-shadow:0 12px 24px rgba(255,126,103,.28);
+}
+.secondary{background:#fff;border:1px solid var(--line);color:#6b5e54}
+button:active{transform:scale(.985)}
+.progressTop{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#87786c;margin-bottom:9px;font-weight:600}
+.bar{height:9px;border-radius:999px;background:#f4e6d6;overflow:hidden;margin-bottom:19px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--orange),var(--pink));border-radius:999px;transition:width .28s}
+.qbox{
+  background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 18px;
+  box-shadow:0 10px 26px rgba(86,54,22,.08);
+}
+.qnum{display:inline-block;font-size:11px;font-weight:600;color:#a46308;background:#fff0d0;border-radius:999px;padding:6px 11px;margin-bottom:12px}
+.qtext{font-size:19px;font-weight:600;line-height:1.55;margin-bottom:16px}
+.choices{display:flex;flex-direction:column;gap:11px}
+.choice{
+  background:#fff;border:1px solid #ead9c6;color:var(--ink);text-align:left;font-weight:500;line-height:1.65;
+  padding:14px 15px;position:relative;overflow:hidden;
+}
+.choice:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#ffd36a;opacity:.75}
+.choice:active{background:#fff0d5}
+.result-hero{
+  background:linear-gradient(180deg,#fff,#fff5e5);border:1px solid var(--line);border-radius:26px;padding:22px 12px;margin-bottom:14px;
+  box-shadow:0 12px 30px rgba(86,54,22,.08);position:relative;overflow:hidden;
+}
+.result-hero:after{content:"";position:absolute;right:-40px;top:-40px;width:120px;height:120px;border-radius:50%;background:rgba(255,211,106,.25)}
+.result-label{font-size:13px;color:#817368;font-weight:600;margin-bottom:8px}
+.emoji{font-size:72px;margin:8px 0 4px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.08))}
+.typeName{font-size:31px;font-weight:600;margin-bottom:3px}
+.typeSub{font-size:15px;color:#817368;font-weight:600}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:21px;padding:16px;margin-top:13px;text-align:left;
+  box-shadow:0 8px 20px rgba(86,54,22,.05);
+}
+.card h3{font-size:14px;margin-bottom:8px;color:#463b32;font-weight:600}
+.card p{font-size:14px;line-height:1.9;color:#5e534b;font-weight:400}
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:12px;background:#fff0d5;border:1px solid #ffe1aa;border-radius:999px;padding:6px 10px;color:#8c5a12;font-weight:600}
+.subrow{display:flex;align-items:center;gap:12px}
+.subicon{font-size:38px}
+.subrow b{font-size:15px}
+.small{font-size:12px;color:#817368;line-height:1.75}
+label{display:block;font-size:14px;font-weight:600;line-height:1.6;margin:16px 0 8px}
+textarea{
+  width:100%;min-height:94px;border:1px solid #ead9c6;border-radius:17px;padding:13px;font-family:inherit;font-size:14px;line-height:1.65;
+  resize:vertical;background:#fff;color:var(--ink);
+}
+textarea:focus{outline:3px solid #ffe0a4;border-color:#ffba5d}
+.loading{text-align:center;padding:54px 16px}
+.loader{width:58px;height:58px;border:6px solid #ffe5bf;border-top-color:#ff8f4c;border-radius:50%;margin:0 auto 18px;animation:spin .85s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.answer-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:10px;text-align:left}
+.answer-card h3{font-size:13px;margin-bottom:6px}
+.answer-card p{font-size:14px;line-height:1.75;color:#5e534b;white-space:pre-wrap}
+.chapi-box{
+  background:linear-gradient(180deg,#fffdf8,#fff7e9);border:1px solid #ffdca2;border-radius:22px;padding:16px;margin-top:14px;text-align:left;
+}
+.chapi-box h3{font-size:16px;margin-bottom:6px}
+.speech{font-size:13px;color:#8c6628;margin-bottom:10px;font-weight:600}
+.postcard{
+  margin-top:14px;padding:20px 16px;border-radius:24px;text-align:center;
+  background:
+    linear-gradient(#fffaf2,#fffaf2) padding-box,
+    linear-gradient(135deg,#ffb54c,#ff7da2,#ffd36a) border-box;
+  border:2px solid transparent;
+  box-shadow:0 14px 34px rgba(255,157,80,.18);
+}
+.postcard h3{font-size:15px;margin-bottom:9px}
+.kotoba{font-size:20px;font-weight:600;line-height:2.08;color:#30261d;margin:12px 0}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99}
+.confetti span{position:absolute;top:-20px;font-size:18px;animation:fall 1.5s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.1}}
+@media (max-width:360px){
+  h1{font-size:25px}.qtext{font-size:18px}.screen{padding-left:16px;padding-right:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="phone">
+    <div class="header"><div class="brand">🐥 よろぬいちゃぴぃ</div><div class="badge">体験版</div></div>
+
+    <section id="start" class="screen active">
+      <div class="hero-card">
+        <div class="chapi-bounce">🐥</div>
+        <h1>よろぬいちゃぴぃの<br>働く原動力診断</h1>
+        <p class="lead">あなたが「何のために頑張れる人なのか」を、相棒ポケモンと一緒に見つけます。</p>
+      </div>
+      <div class="info">
+        <p>あなたが頑張れる理由は、ちゃんとある。<br>よろぬいちゃぴぃと一緒に、あなただけの“働く原動力”を見つけよう🐥</p>
+      </div>
+      <button class="primary" id="startBtn">診断をはじめる</button>
+    </section>
+
+    <section id="quiz" class="screen">
+      <div class="progressTop"><span id="count">1 / 8</span><span>直感でOK</span></div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="qbox">
+        <div class="qnum" id="qnum">Question 1</div>
+        <div class="qtext" id="qtext"></div>
+        <div class="choices" id="choices"></div>
+      </div>
+    </section>
+
+    <section id="result" class="screen center">
+      <div class="result-hero">
+        <p class="result-label">あなたの相棒は…</p>
+        <div class="emoji" id="mainEmoji"></div>
+        <div class="typeName" id="mainPokemon"></div>
+        <div class="typeSub" id="mainType"></div>
+      </div>
+      <div class="card">
+        <h3>あなたの原動力</h3>
+        <p id="mainDesc"></p>
+        <div class="tags" id="tags"></div>
+      </div>
+      <div class="card">
+        <h3>実は、こんな要素もあるよ</h3>
+        <div class="subrow">
+          <div class="subicon" id="subEmoji"></div>
+          <div><b id="subPokemon"></b><br><span class="small" id="subType"></span></div>
+        </div>
+        <p id="subDesc" style="margin-top:10px"></p>
+      </div>
+      <button class="primary" id="toFree" style="margin-top:16px">あと3つだけ答える</button>
+    </section>
+
+    <section id="free" class="screen">
+      <h1 style="font-size:23px">あと3つだけ教えて😊</h1>
+      <p class="lead">よろぬいちゃぴぃが、あなた専用の「合言葉」を作るために使います。</p>
+      <label>① あなたが仕事を頑張る理由を一言でいうと？</label>
+      <textarea id="a1" placeholder="例：家族との時間を大切にしたいから"></textarea>
+      <label>② 今の仕事で一番嬉しかった出来事は？</label>
+      <textarea id="a2" placeholder="例：ありがとうと言ってもらえたこと"></textarea>
+      <label>③ 5年後、どんな働き方ができていたら幸せ？</label>
+      <textarea id="a3" placeholder="例：時間や場所に縛られず、自分のペースで働きたい"></textarea>
+      <button class="primary" id="analyzeBtn" style="margin-top:16px">よろぬいちゃぴぃに見てもらう</button>
+    </section>
+
+    <section id="loading" class="screen">
+      <div class="loading">
+        <div class="loader"></div>
+        <h1 style="font-size:22px">よろぬいちゃぴぃが読んでるよ…</h1>
+        <p class="lead">あなたの答えから、大切にしている想いを見つけています。</p>
+      </div>
+    </section>
+
+    <section id="final" class="screen">
+      <h1 style="font-size:23px">あなたが教えてくれたこと</h1>
+      <div class="answer-card"><h3>🌱 頑張る理由</h3><p id="showA1"></p></div>
+      <div class="answer-card"><h3>😊 嬉しかった出来事</h3><p id="showA2"></p></div>
+      <div class="answer-card"><h3>✨ 理想の未来</h3><p id="showA3"></p></div>
+      <div class="chapi-box">
+        <h3>🐥 よろぬいちゃぴぃから見たあなた</h3>
+        <div class="speech">💭 あなたの答えを読んでいて、ちゃぴぃはこんなことを感じたよ。</div>
+        <p id="chapiMsg"></p>
+      </div>
+      <div class="postcard">
+        <h3>✨ あなたの合言葉</h3>
+        <div class="kotoba" id="kotoba"></div>
+        <p class="small">迷ったとき、自信がなくなったとき、この言葉に戻ってきてね。</p>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="copyBtn">結果をコピーする</button>
+        <button class="secondary" id="restartBtn">もう一度診断する</button>
+      </div>
+      <p class="small" id="copyNote" style="text-align:center;margin-top:8px"></p>
+    </section>
+  </div>
+</div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+const questions=[
+ {q:"仕事が終わったあと、いちばん「今日よかった」と思えるのは？",c:[["自分のペースで進められた",{free:2}],["誰かに喜んでもらえた",{contrib:2}],["昨日よりできることが増えた",{grow:2}]]},
+ {q:"もし今より収入が増えたら、まず何に使いたい？",c:[["時間や場所の自由を増やしたい",{free:2}],["貯金や環境を整えて安心したい",{safe:2}],["やりたかった夢や挑戦に使いたい",{realize:2}]]},
+ {q:"働くうえで、いちばん苦しくなりやすいのは？",c:[["細かく管理されて自由がないこと",{free:2}],["誰の役に立っているのか見えないこと",{contrib:2}],["将来が不安定で先が見えないこと",{safe:2}]]},
+ {q:"新しい仕事を選ぶなら、どれに一番惹かれる？",c:[["学びが多くて成長できそう",{grow:2}],["安定して長く続けられそう",{safe:2}],["理想の自分に近づけそう",{realize:2}]]},
+ {q:"周りから言われて一番うれしい言葉は？",c:[["あなたのおかげで助かった",{contrib:2}],["前よりすごく成長したね",{grow:2}],["ちゃんと形にしていてすごい",{realize:2}]]},
+ {q:"忙しくても頑張れる理由に近いのは？",c:[["自由な未来を作りたいから",{free:2}],["大切な人を守りたいから",{safe:2}],["誰かの支えになりたいから",{contrib:2}]]},
+ {q:"5年後の理想に近いのは？",c:[["好きな時間・場所で働けている",{free:2}],["自信を持てるスキルが増えている",{grow:2}],["やりたいことを仕事にできている",{realize:2}]]},
+ {q:"ブレそうになった時、戻りたい感覚は？",c:[["私は自分で選べる、という感覚",{free:1,realize:1}],["私は誰かの力になれている、という感覚",{contrib:2}],["私は着実に積み上げている、という感覚",{safe:1,grow:1}]]}
+];
+const data={
+ free:{pokemon:"ピカチュウ",emoji:"⚡",type:"自由タイプ",desc:"あなたは、自分で選べること・縛られないことが大きな原動力。時間や場所、人間関係に余白があるほど、自然と力を発揮できます。",tags:["自分のペース","選べる人生","自由な働き方"],value:"自由"},
+ contrib:{pokemon:"フシギダネ",emoji:"🌱",type:"貢献タイプ",desc:"あなたは、誰かの役に立てた実感が原動力。表に立つより、誰かの挑戦や毎日をそっと支えることで力が湧いてくる人です。",tags:["ありがとう","支える力","人の笑顔"],value:"貢献"},
+ grow:{pokemon:"ヒトカゲ",emoji:"🔥",type:"成長タイプ",desc:"あなたは、できなかったことができるようになる喜びが原動力。学びながら前に進むほど、自分への信頼が増えていくタイプです。",tags:["挑戦","スキルアップ","昨日の自分超え"],value:"成長"},
+ safe:{pokemon:"ゼニガメ",emoji:"💧",type:"安心タイプ",desc:"あなたは、大切な人や未来を守れる安心感が原動力。安定した土台があるほど、落ち着いて力を発揮できます。",tags:["安定","守る力","積み上げ"],value:"安心"},
+ realize:{pokemon:"イーブイ",emoji:"🤎",type:"実現タイプ",desc:"あなたは、理想の自分や叶えたい未来に近づくことが原動力。自分らしい働き方を形にすることで、心が動くタイプです。",tags:["理想の未来","自分らしさ","夢を形に"],value:"実現"}
+};
+let idx=0, scores={free:0,contrib:0,grow:0,safe:0,realize:0}, top1="free", top2="contrib";
+function el(id){return document.getElementById(id)}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));el(id).classList.add("active");window.scrollTo(0,0)}
+function confetti(){
+ const box=el("confetti"); box.innerHTML="";
+ const bits=["✨","🌟","💛","🧡","🐥"];
+ for(let i=0;i<24;i++){
+  const sp=document.createElement("span");
+  sp.textContent=bits[Math.floor(Math.random()*bits.length)];
+  sp.style.left=Math.random()*100+"%"; sp.style.animationDelay=(Math.random()*0.25)+"s"; sp.style.fontSize=(14+Math.random()*10)+"px";
+  box.appendChild(sp);
+ }
+ setTimeout(()=>box.innerHTML="",1700);
+}
+function renderQ(){
+ const q=questions[idx];
+ el("count").textContent=(idx+1)+" / "+questions.length; el("qnum").textContent="Question "+(idx+1); el("qtext").textContent=q.q; el("fill").style.width=(idx/questions.length*100)+"%";
+ const box=el("choices"); box.innerHTML="";
+ q.c.forEach(ch=>{
+  const b=document.createElement("button"); b.className="choice"; b.type="button"; b.textContent=ch[0];
+  b.addEventListener("click",function(){Object.entries(ch[1]).forEach(([k,v])=>scores[k]+=v); idx++; idx<questions.length?renderQ():showResult();});
+  box.appendChild(b);
+ });
+}
+function showResult(){
+ const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+ top1=sorted[0][0]; top2=sorted[1][0];
+ const m=data[top1], s=data[top2];
+ el("mainEmoji").textContent=m.emoji; el("mainPokemon").textContent=m.pokemon; el("mainType").textContent=m.type; el("mainDesc").textContent=m.desc;
+ el("tags").innerHTML=m.tags.map(t=>'<span class="tag">'+t+'</span>').join("");
+ el("subEmoji").textContent=s.emoji; el("subPokemon").textContent=s.pokemon; el("subType").textContent=s.type;
+ el("subDesc").textContent=s.type.replace("タイプ","")+"の要素もあるので、あなたは「"+m.value+"」を大切にしながら、「"+s.value+"」も満たされるとさらに力が湧きやすい人です。";
+ show("result"); confetti();
+}
+function cut(t){return t.replace(/[。.!！?？]+$/,"").slice(0,38)}
+function final(a1,a2,a3){
+ const m=data[top1], s=data[top2];
+ el("chapiMsg").textContent="あなたは、ただ仕事をこなしている人じゃなくて、「"+m.value+"」を大切にしながら、自分の仕事にちゃんと意味を見つけたい人なんだと思う。さらに「"+s.value+"」の要素もあるから、誰かや未来につながっていると感じられる時に、もっと力が湧いてくるよ。支える仕事は目立たない日もあるけれど、あなたの積み重ねはちゃんと誰かの前進を支えているよ😊";
+ const map={
+  free:"私は、<br>「"+cut(a1)+"」ために働く。<br>自分で選ぶ未来を、<br>今日も育てる。",
+  contrib:"私は、<br>「"+cut(a1)+"」ために働く。<br>支えることは、<br>私の立派な仕事。",
+  grow:"私は、<br>「"+cut(a1)+"」ために働く。<br>昨日の私より、<br>今日の私を信じる。",
+  safe:"私は、<br>「"+cut(a1)+"」ために働く。<br>大切なものを守る力を、<br>今日も積み上げる。",
+  realize:"私は、<br>「"+cut(a1)+"」ために働く。<br>理想の未来を、<br>今日の一歩で形にする。"
+ };
+ el("kotoba").innerHTML=map[top1]; show("final"); confetti();
+}
+el("startBtn").addEventListener("click",()=>{show("quiz");renderQ()});
+el("toFree").addEventListener("click",()=>show("free"));
+el("analyzeBtn").addEventListener("click",()=>{
+ const a1=el("a1").value.trim()||"自分らしく頑張りたい"; const a2=el("a2").value.trim()||"誰かの役に立てたと感じられたこと"; const a3=el("a3").value.trim()||"誇りを持って働けていること";
+ el("showA1").textContent=a1; el("showA2").textContent=a2; el("showA3").textContent=a3; show("loading");
+ setTimeout(()=>final(a1,a2,a3),950);
+});
+el("copyBtn").addEventListener("click",()=>{
+ const txt="よろぬいちゃぴぃの働く原動力診断\n\n相棒："+data[top1].pokemon+"（"+data[top1].type+"）\nサブ："+data[top2].pokemon+"（"+data[top2].type+"）\n\nあなたの合言葉：\n"+el("kotoba").innerText;
+ if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>el("copyNote").textContent="コピーしました😊").catch(()=>el("copyNote").textContent="コピーできなかったので、スクショで保存してね");}
+ else{el("copyNote").textContent="スクショで保存してね";}
+});
+el("restartBtn").addEventListener("click",()=>location.reload());
+});
+</script>
+</body>
+</html>
